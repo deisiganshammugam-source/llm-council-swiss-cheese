@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Council — Schematic</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#30363d;
+    --ink:#e6edf3; --mut:#8b949e; --acc:#58a6ff; --grn:#3fb950;
+    --amb:#d29922; --vio:#bc8cff; --red:#f85149; --cyan:#39c5cf;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    padding:32px 20px 64px}
+  .wrap{max-width:1080px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 4px;letter-spacing:.2px}
+  .sub{color:var(--mut);margin:0 0 28px;font-size:14px}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 26px;font-size:12.5px;color:var(--mut)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+  .stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:18px 20px;margin:0 0 6px;position:relative}
+  .stage-h{display:flex;align-items:baseline;gap:12px;margin:0 0 14px}
+  .badge{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+    padding:3px 9px;border-radius:20px;background:#1f6feb22;color:var(--acc);border:1px solid #1f6feb55}
+  .stage-h h2{font-size:17px;margin:0}
+  .stage-h .note{color:var(--mut);font-size:12.5px;margin-left:auto}
+
+  .arrow{text-align:center;color:var(--mut);font-size:22px;line-height:1;margin:2px 0;user-select:none}
+  .arrow small{display:block;font-size:11px;letter-spacing:.5px}
+
+  .members{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:760px){.members{grid-template-columns:repeat(2,1fr)}}
+  .m{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:13px 13px 12px;border-top-width:3px}
+  .m.codex{border-top-color:var(--grn)}
+  .m.claude{border-top-color:var(--vio)}
+  .m.deepseek{border-top-color:var(--cyan)}
+  .m.gemini{border-top-color:var(--amb)}
+  .m .cli{font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink)}
+  .m .who{font-size:13px;margin:3px 0 6px}
+  .m .via{font-size:11.5px;color:var(--mut);line-height:1.4}
+  .pill{display:inline-block;font-size:10px;padding:1px 7px;border-radius:20px;margin-top:7px;font-weight:600}
+  .pill.sub{background:#3fb95022;color:var(--grn)}
+  .pill.free{background:#d2992222;color:var(--amb)}
+  .pill.paid{background:#39c5cf22;color:var(--cyan)}
+  .pill.chair{background:#bc8cff22;color:var(--vio)}
+
+  .desc{color:var(--mut);font-size:13px;margin:12px 0 0}
+  .desc b{color:var(--ink);font-weight:600}
+  .anon{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+  .anon .r{background:#0d1117;border:1px dashed var(--line);border-radius:8px;
+    padding:6px 11px;font:600 12px ui-monospace,monospace;color:var(--mut)}
+
+  .chair-box{background:linear-gradient(180deg,#1d1830,#161b22);border:1px solid #bc8cff44}
+  .struct{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;margin:12px 0 0;font-size:13px}
+  @media(max-width:760px){.struct{grid-template-columns:1fr}}
+  .struct div{color:var(--mut)}
+  .struct b{color:var(--ink);font-weight:600}
+  .n{display:inline-block;width:19px;height:19px;line-height:19px;text-align:center;border-radius:50%;
+    background:#bc8cff22;color:var(--vio);font-size:11px;font-weight:700;margin-right:7px}
+
+  .out{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 0}
+  @media(max-width:760px){.out{grid-template-columns:1fr 1fr}}
+  .out .o{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 11px;font-size:12.5px}
+  .out .o b{display:block;color:var(--ink);margin-bottom:2px;font-size:13px}
+  .out .o span{color:var(--mut)}
+  .out .o.primary{border-color:var(--grn);background:#3fb9500f}
+
+  .foot{margin:26px 0 0;color:var(--mut);font-size:12.5px;border-top:1px solid var(--line);padding-top:16px}
+  .foot code{background:var(--panel2);padding:2px 6px;border-radius:5px;font-size:12px;color:var(--ink)}
+  .foot .row{margin:0 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>LLM Council &mdash; Architecture</h1>
+  <p class="sub">A panel of rival frontier models answers independently, cross-examines each other, then a chairman synthesizes one consolidated result. Runs on subscription/free CLIs &amp; APIs &mdash; no metered per-token bill except DeepSeek.</p>
+
+  <div class="legend">
+    <span><i class="dot" style="background:var(--grn)"></i> ChatGPT subscription</span>
+    <span><i class="dot" style="background:var(--vio)"></i> Claude plan (also chairman)</span>
+    <span><i class="dot" style="background:var(--amb)"></i> Google free tier</span>
+    <span><i class="dot" style="background:var(--cyan)"></i> Prepaid API (cheap)</span>
+  </div>
+
+  <!-- INPUT -->
+  <div class="stage">
+    <div class="stage-h"><span class="badge">Input</span><h2>Mode + content</h2>
+      <span class="note">CLI: <code style="font-family:ui-monospace,monospace">council.py review|ask</code></span></div>
+    <div class="desc">
+      <b>review</b> &rarr; critique a document / draft / paragraph &nbsp;(<code style="font-family:ui-monospace,monospace">--input file</code> or <code style="font-family:ui-monospace,monospace">--text</code>)<br>
+      <b>ask</b> &rarr; answer an open question &nbsp;(<code style="font-family:ui-monospace,monospace">--question "&hellip;"</code>) &nbsp;&middot;&nbsp; optional <b>--focus</b> steers the angle
+    </div>
+  </div>
+
+  <div class="arrow">&darr;<small>SAME PROMPT, FANNED OUT</small></div>
+
+  <!-- STAGE 1 -->
+  <div class="stage">
+    <div class="stage-h"><span class="badge">Stage 1</span><h2>Independent answers &mdash; in parallel</h2>
+      <span class="note">each model works blind to the others</span></div>
+    <div class="members">
+      <div class="m codex">
+        <div class="cli">codex</div>
+        <div class="who">GPT</div>
+        <div class="via">ChatGPT subscription CLI (OAuth login)</div>
+        <span class="pill sub">subscription</span>
+      </div>
+      <div class="m claude">
+        <div class="cli">claude</div>
+        <div class="who">Claude</div>
+        <div class="via">Local Claude plan CLI</div>
+        <span class="pill sub">subscription</span> <span class="pill chair">chairman</span>
+      </div>
+      <div class="m deepseek">
+        <div class="cli">deepseek</div>
+        <div class="who">DeepSeek V3</div>
+        <div class="via">OpenAI-compatible HTTP API</div>
+        <span class="pill paid">prepaid</span>
+      </div>
+      <div class="m gemini">
+        <div class="cli">gemini</div>
+        <div class="who">Gemini 2.5 Flash</div>
+        <div class="via">Google AI Studio key, OpenAI-compatible API</div>
+        <span class="pill free">free tier</span>
+      </div>
+    </div>
+    <div class="desc">Members with no CLI/key are skipped automatically. Need &ge;1 to proceed.</div>
+  </div>
+
+  <div class="arrow">&darr;<small>ANSWERS ANONYMIZED &rarr; RESPONSE A, B, C, D</small></div>
+
+  <!-- STAGE 2 -->
+  <div class="stage">
+    <div class="stage-h"><span class="badge">Stage 2</span><h2>Cross-examination &amp; ranking &mdash; in parallel</h2>
+      <span class="note">skippable with --no-rank</span></div>
+    <div class="desc">
+      Each member receives every <b>other</b> answer, stripped of its author label, and must:
+      flag agreement &amp; disagreement, catch factual errors &amp; weak reasoning, name what they
+      <b>all missed</b>, then emit a <b>FINAL RANKING</b> of the others by usefulness.
+    </div>
+    <div class="anon">
+      <span class="r">Response A</span><span class="r">Response B</span>
+      <span class="r">Response C</span><span class="r">Response D</span>
+    </div>
+    <div class="desc">Rankings are de-anonymized and <b>averaged per member</b> (mean rank position &rarr; council leaderboard).</div>
+  </div>
+
+  <div class="arrow">&darr;<small>STAGE 1 + STAGE 2 HANDED TO CHAIRMAN</small></div>
+
+  <!-- STAGE 3 -->
+  <div class="stage chair-box">
+    <div class="stage-h"><span class="badge" style="background:#bc8cff22;color:var(--vio);border-color:#bc8cff55">Stage 3</span>
+      <h2>Chairman synthesizes</h2>
+      <span class="note">default chairman: <b style="color:var(--vio)">claude</b></span></div>
+    <div class="desc">Weighs points <b>on their merits</b>, not by how many members raised them. Output shape depends on mode:</div>
+    <div class="struct">
+      <div><span class="n">R</span><b>review</b> &rarr; Overall assessment &middot; Agreed strengths &middot; Priority fixes &middot; Points of disagreement &middot; Concrete edits</div>
+      <div><span class="n">A</span><b>ask</b> &rarr; One consolidated final answer, noting where members diverged if it matters</div>
+    </div>
+  </div>
+
+  <div class="arrow">&darr;<small>MARKDOWN TO STDOUT</small></div>
+
+  <!-- OUTPUT -->
+  <div class="stage">
+    <div class="stage-h"><span class="badge">Output</span><h2>Four sections</h2></div>
+    <div class="out">
+      <div class="o primary"><b>Consolidated</b><span>Chairman's final review / answer &mdash; the headline</span></div>
+      <div class="o"><b>Council ranking</b><span>Who the panel rated most useful</span></div>
+      <div class="o"><b>Individual answers</b><span>Each member's full Stage 1</span></div>
+      <div class="o"><b>Cross-examination</b><span>Each member on the others</span></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="row"><b style="color:var(--ink)">Run:</b> <code>python3 ~/.claude/skills/llm-council/council.py review --input &lt;file&gt; --focus "&lt;angle&gt;"</code></div>
+    <div class="row"><b style="color:var(--ink)">Health:</b> <code>council.py check</code> &mdash; shows which members are online &middot; <b style="color:var(--ink)">Override:</b> <code>--members codex,claude,gemini</code> <code>--chairman &lt;name&gt;</code></div>
+    <div class="row">Stages 1 &amp; 2 run all members concurrently &middot; Gemini free tier may throw transient 503s (retry) &middot; long docs: run one section at a time.</div>
+  </div>
+</div>
+</body>
+</html>
